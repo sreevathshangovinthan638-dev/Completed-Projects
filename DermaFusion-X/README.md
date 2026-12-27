@@ -54,3 +54,7 @@ Use the notebook in VS Code or Jupyter. Long operations default to off there. Th
 ## Research context
 
 [DermaCalibra](https://doi.org/10.3390/diagnostics16040630) motivated the uncertainty and fusion analysis. [PAD-UFES-20](https://data.mendeley.com/datasets/zr7vgbcyr2/1) and the [ISIC challenge archive](https://challenge.isic-archive.com/data/) provide the principal reference datasets. See the [release review](PUBLIC_RELEASE_CHECKLIST.md) before redistributing any materials.
+
+## License
+
+The original DermaFusion-X source code is licensed under the [Apache License 2.0](LICENSE). This grant does not cover clinical records, images, pretrained weights, third-party software, publications or separate collections. See [release notes](PUBLIC_RELEASE_CHECKLIST.md).

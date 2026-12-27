@@ -1,0 +1,177 @@
+import json
+import uuid
+from datetime import datetime
+import cv2
+import numpy as np
+import pandas as pd
+import torch
+from PIL import Image
+from .dataset import FIELDS,ROOT
+from .image_quality import quality
+from .train import restore,cohort,encode
+from .evaluate import mc
+from .vision import backbone,transform,read
+
+def attribution(net,arch,model,x,c,q,cls=None):
+    x=x.detach().requires_grad_(True)
+    if arch=='vit':
+        f=net(x)
+    else:
+        layer=net.features if arch=='efficientnet' else torch.nn.Sequential(*list(net.children())[:-2])
+        a=layer(x)
+        f=a.mean((2,3))
+    logits=model(f,c,q)
+    cls=int(logits.argmax()) if cls is None else cls
+    if arch=='vit':
+        grad=torch.autograd.grad(logits[0,cls],x)[0]
+        maps={'Input gradient':(grad*x).abs().sum(1)[0]}
+    else:
+        grad=torch.autograd.grad(logits[0,cls],a)[0]
+        alpha=grad.square()/(2*grad.square()+a.sum((2,3),keepdim=True)*grad.pow(3)+1e-10)
+        maps={'Grad-CAM':(grad.mean((2,3),keepdim=True)*a).sum(1)[0].relu(),
+              'Grad-CAM++':((alpha*grad.relu()).sum((2,3),keepdim=True)*a).sum(1)[0].relu()}
+    result={}
+    for k,v in maps.items():
+        v=v.detach().numpy()
+        result[k]=cv2.resize(v/(v.max()+1e-9),(224,224))
+    return f.detach(),result
+
+def shapley(model,prep,x,q,row,cls):
+    # Permutation SHAP with a completely missing reference. Mask a whole field together.
+    fields=[k for k in FIELDS if pd.notna(row[k])]
+    if not fields or model.mode=='image':
+        return {}
+    rng=np.random.default_rng(42)
+    orders=[rng.permutation(fields) for _ in range(64)]
+    batch=[]
+    for order in orders:
+        current=dict.fromkeys(FIELDS,np.nan)
+        batch.append(current.copy())
+        for key in order:
+            current[key]=row[key]
+            batch.append(current.copy())
+    c,_=encode(pd.DataFrame(batch),prep)
+    with torch.no_grad():
+        prob=model(x.expand(len(c),-1),c,q.expand(len(c),1)).softmax(1)[:,cls].numpy()
+    delta=np.diff(prob.reshape(len(orders),-1),axis=1)
+    values={k:0. for k in fields}
+    for order,changes in zip(orders,delta):
+        for k,value in zip(order,changes):
+            values[k]+=float(value)/len(orders)
+    assert abs(sum(values.values())-(prob[len(fields)]-prob[0]))<1e-5
+    return values
+
+def predict(run,image=None,clinical=None):
+    folder=ROOT/'models/checkpoints'/run
+    cfg=json.loads((folder/'run.json').read_text())['config']
+    metrics=json.loads((ROOT/'results/metrics'/run/'metrics.json').read_text())
+    model,prep,state=restore(folder)
+    if model.mode=='clinical':
+        raise ValueError('Select a model with an image branch')
+    d=cohort(cfg['dataset'],cfg['budget'])
+    if image is None:
+        sample=d[d.split=='validation'].iloc[0]
+        image=sample.image_path
+        clinical=sample[FIELDS].to_dict()
+    row={k:(clinical or {}).get(k,np.nan) for k in FIELDS}
+    c,_=encode(pd.DataFrame([row]),prep)
+    im=read(image)
+    info=quality(im)
+    q=torch.tensor([[info['image_quality_score']]],dtype=torch.float32)
+    arch=cfg['arch']
+    net=backbone(arch)
+    x=transform(im,arch)[None]
+    f,maps=attribution(net,arch,model,x,c,q)
+    arr=(f,c,q)
+    torch.manual_seed(42)
+    avg,var,entropy=mc(model,arr,metrics['temperature'])
+    with torch.no_grad():
+        z=model(*arr)
+        p=(z/metrics['temperature']).softmax(1)[0].numpy()
+        cls=int(p.argmax())
+        from .vision import features
+        center=features(d[d.split=='train'],arch).mean(0)
+        scores=[1-float(z.softmax(1).max()),float(-z.logsumexp(1)),float((f-center).norm())]
+    unsupported=bool(np.any(np.array(scores)>metrics['ood_limits']))
+    abstain=unsupported or entropy[0]>metrics['unc_limit'] or info['quality']=='Poor'
+    names=state['names']
+    risk=float(p[names.index('malignant')]) if set(names)=={'malignant','benign'} else None
+    attrib=shapley(model,prep,f,q,row,cls)
+    rgb=cv2.cvtColor(cv2.resize(im,(224,224)),cv2.COLOR_BGR2RGB)
+    visuals={'Input':rgb}
+    for key,heat in maps.items():
+        color=cv2.applyColorMap((heat*255).astype('uint8'),cv2.COLORMAP_TURBO)[:,:,::-1]
+        visuals[key]=cv2.addWeighted(rgb,.55,color,.45,0)
+    return dict(run=run,quality=info['quality'],warnings=info['warnings'],top=names[cls],
+        probability=float(p[cls]),risk=risk,entropy=float(entropy[0]),variance=float(var[0]),
+        unsupported=unsupported,abstain=bool(abstain),available=sum(pd.notna(v) for v in row.values()),
+        values=attrib,visuals=visuals,mc_class=names[int(avg.argmax())])
+
+def report(result):
+    from reportlab.pdfgen.canvas import Canvas
+    from reportlab.lib.utils import ImageReader
+    identifier=uuid.uuid4().hex[:12]
+    path=ROOT/'reports/prediction_reports'/f'{identifier}.pdf'
+    path.parent.mkdir(parents=True,exist_ok=True)
+    pdf=Canvas(str(path),pagesize=(595,842))
+    def line(x,y,text,size=11,bold=False,color='#17324a'):
+        pdf.setFillColor(color)
+        pdf.setFont('Helvetica-Bold' if bold else 'Helvetica',size)
+        pdf.drawString(x,y,str(text))
+    line(36,790,'DermaFusion-X',24,True)
+    line(36,766,'RESEARCH ONLY   /   '+identifier+'   /   '+datetime.now().isoformat(timespec='minutes'),10)
+    line(36,732,'Abstain - review required' if result['abstain'] else 'Research output - review required',16,True,'#a04420')
+    line(36,710,result['run'])
+    for i,(label,im) in enumerate(result['visuals'].items()):
+        pdf.drawImage(ImageReader(Image.fromarray(im)),36+176*i,518,164,164)
+        line(36+176*i,499,label,10,True)
+    risk=result['risk']
+    for i,text in enumerate([
+        'Model top class (before abstention)   %s   %.1f%%'%(result['top'],100*result['probability']),
+        'Malignant class probability   '+('Unavailable for this task' if risk is None else f'{risk:.1%}'),
+        'MC entropy   %.3f      Mean variance   %.5f      Unfamiliar input flag   %s'%(result['entropy'],result['variance'],result['unsupported']),
+        'Quality   '+result['quality']+'   '+result['warnings'],
+        'Clinical fields supplied   '+str(result['available'])+' / '+str(len(FIELDS))]):
+        line(36,462-22*i,text)
+    line(36,330,'Clinical contributions to raw top-class probability',12,True)
+    if not result['values']:
+        line(36,303,'No clinical attribution available')
+    for i,(name,value) in enumerate(sorted(result['values'].items(),key=lambda x:-abs(x[1]))[:7]):
+        line(36,305-20*i,name,10)
+        pdf.setFillColor('#187673' if value>=0 else '#bf5838')
+        pdf.rect(320,304-20*i,value*145,8,fill=1,stroke=0)
+        line(470,305-20*i,f'{value:+.4f}',10)
+    line(36,112,'Educational prototype. No clinical validation. Consult a qualified clinician.',11,True)
+    line(36,91,'Heatmaps and feature contributions show model sensitivity. They cannot confirm a diagnosis.',10)
+    line(36,72,'The unfamiliar-input flag may miss unsupported cases. Keep this image and report private.',10)
+    pdf.save()
+    return path
+
+def dashboard():
+    import ipywidgets as w
+    from IPython.display import display,clear_output
+    runs=sorted(p.parent.name for p in (ROOT/'results/metrics').glob('*/metrics.json') if '_clinical_' not in p.parent.name)
+    if not runs:
+        print('Evaluate an image model first.')
+        return
+    choose=w.Dropdown(options=runs,description='Run')
+    image=w.Text(description='Image path',placeholder='Blank uses paired validation example')
+    age=w.Text(description='Age')
+    sex=w.Dropdown(options=['','MALE','FEMALE','male','female'],description='Sex')
+    site=w.Text(description='Site')
+    go=w.Button(description='Predict + PDF',button_style='primary')
+    out=w.Output()
+    def show(_):
+        with out:
+            clear_output()
+            if not image.value and any([age.value,sex.value,site.value]):
+                print('Supply an image path for custom clinical inputs.')
+                return
+            fields={'age':float(age.value) if age.value else np.nan,'sex':sex.value or np.nan,'anatomical_site':site.value or np.nan}
+            result=predict(choose.value,image.value or None,fields)
+            display(Image.fromarray(np.hstack(list(result['visuals'].values()))))
+            print('ABSTAIN' if result['abstain'] else 'Research prediction')
+            print({k:v for k,v in result.items() if k!='visuals'})
+            print(report(result))
+    go.on_click(show)
+    display(w.HTML('<b>Educational research only. Seek professional review.</b>'),choose,image,age,sex,site,go,out)

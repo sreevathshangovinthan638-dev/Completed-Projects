@@ -1,0 +1,10 @@
+dataset: pad
+arch: efficientnet
+fusion: quality
+budget: small
+seed: 42
+epochs: 15
+lr: 0.001
+batch_size: 16
+device: cpu
+augment: false

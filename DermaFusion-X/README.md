@@ -1,44 +1,56 @@
-# DermaFusion-X: Explainable Multimodal Skin Cancer Detection
+# DermaFusion-X · S49
 
-A Jupyter research project combining a Vision Transformer with a clinical MLP. Cross-attention uses a clinical embedding to weight 196 image patches. The image transfer pipeline moves from nine ISIC classes to binary classification and then six PAD-UFES-20 classes.
+**Explainable Multimodal Deep Learning System for Early Skin Cancer Detection and Malignancy Risk Prediction**
 
-**Status** — Single-batch checks and model serialization passed. Full training and held-out evaluation of the new pipeline remain pending. This is research software. The ISIC test partition has no seborrheic keratosis examples after conflict removal.
+[Master notebook](notebooks/DermaFusionX_Master.ipynb) · [Project guide](MASTER_PROJECT.md) · [Python entry point](DermaFusionX_Master.py) · [Status](PROJECT_STATUS.md) · [Results](docs/EXPERIMENT_RESULTS.md)
 
-## Explore the project
+G. Sreevathshan · PSG College of Arts & Science, Coimbatore
 
-- [Documented PAD lessons](notebooks/01_PAD_Documented.ipynb) cover preprocessing and baseline training.
-- [Transfer and fusion notebook](notebooks/02_DermaFusion_X.ipynb) runs the audit, training, evaluation and attention visualization.
-- [Python implementation](src/dermafusion.py) defines the data checks and model components.
-- [Methodology and limitations](reports/Methodology.md) explains the splits and duplicate exclusions.
+This Jupyter project asks how much clinical information helps classify skin lesion photographs and how the model behaves when fields go missing. Six-class PAD classification and binary experiments answer separate questions. No clinical validation or screening benefit has been established.
 
-## Local setup
+## What we measured
 
-Use Python 3.11 in a virtual environment. From this directory run the following commands.
+On 340 held-out PAD photographs from 206 patients, the quality-aware gate averaged **75.69% accuracy and 0.6935 macro F1** across three seeds. The image-only EfficientNetB0 head averaged 61.76% and 0.5351. The missing-aware gate achieved the same test accuracy and macro F1 as the quality-aware variant. The validation-selected checkpoint identified just 9 of 40 SCC cases. Only five melanoma images were in this test split.
 
-```sh
+```mermaid
+flowchart LR
+  A[Photo] --> B[EfficientNetB0 / ResNet50 / ViT-Tiny]
+  C[Clinical fields] --> D[Mask + MLP]
+  A --> Q[Quality checks]
+  B --> F[Learned gate]
+  D --> F
+  Q --> F
+  F --> G[Task-specific head]
+  G --> H[Temperature + dropout]
+  H --> I[Notebook and local PDF]
+```
+
+## Data
+
+| Local collection | Raw | Eligible | Clinical fields available among eligible |
+|---|---:|---:|---:|
+| PAD-UFES-20 | 2,298 | 2,128 | 2,128 |
+| ISIC nine folders | 2,357 | 1,817 | 1,450 |
+| Melanoma binary folders | 10,605 | 10,460 | 0 |
+
+The ISIC analysis supports eight diagnoses after exclusions. See [data preparation](docs/DATASET_REPORT.md) for source links and local prerequisites. Private images, records, weights, notebooks with patient outputs and generated PDFs stay off GitHub.
+
+## Start locally
+
+Use Python 3.11 in a virtual environment. From this directory run the following after restoring the [local data and split files](docs/USER_GUIDE.md).
+
+```bash
 python -m pip install -r requirements.txt
-python -m pip install jupyterlab
-python -m jupyter lab
+python DermaFusionX_Master.py --mode audit
+python DermaFusionX_Master.py --mode metadata
+python DermaFusionX_Master.py --mode preprocess --refresh
+python DermaFusionX_Master.py --mode train --budget full --resume
+python DermaFusionX_Master.py --mode evaluate --budget full
+python DermaFusionX_Master.py --mode verify
 ```
 
-Supply authorized local copies of the data and baseline artifacts. The expected layout is shown below. Each external class folder contains images.
+Use the notebook in VS Code or Jupyter. Long operations default to off there. The CLI defaults to a small PAD training budget. See [experiments](MASTER_PROJECT.md) for how to reproduce the comparison.
 
-```text
-datasets/
-  PAD_UFES_20/metadata.csv
-  PAD_UFES_20/imgs_part_*/
-  ISIC_9_Classes/<collection>/{Train,Test}/<class>/
-  Melanoma_10000/<collection>/{train,test}/<class>/
-models/
-  best_vit_model.keras
-  best_mlp_model.keras
-  train_split.csv
-  validation_split.csv
-  test_split.csv
-```
+## Research context
 
-The documented lessons write baseline files under `results/lesson_run/models/`. If generating baselines locally, copy the five matching files into `models/`. Use checkpoints and splits from the same run.
-
-Open notebook 02 with `RUN = False` to check the dataset and paired inputs. The initial audit hashes the images. Use `audit(refresh=True)` after replacing files. To train, restart the kernel, set `RUN = True` and run in order.
-
-Keep clinical records, images, checkpoints, generated reports and predictions local. Clear notebook outputs before committing changes because outputs can contain patient identifiers or images.
+[DermaCalibra](https://doi.org/10.3390/diagnostics16040630) motivated the uncertainty and fusion analysis. [PAD-UFES-20](https://data.mendeley.com/datasets/zr7vgbcyr2/1) and the [ISIC challenge archive](https://challenge.isic-archive.com/data/) provide the principal reference datasets. See the [release review](PUBLIC_RELEASE_CHECKLIST.md) before redistributing any materials.

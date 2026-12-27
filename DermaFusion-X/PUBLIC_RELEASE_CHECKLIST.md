@@ -1,0 +1,16 @@
+# Release review
+
+**Private development only. Public release is pending.**
+
+- [x] Existing owner, remote, default branch, private status and push access checked through the authenticated GitHub API.
+- [x] Local rules exclude images, patient tables, credentials, reports, caches, environments, checkpoints and papers.
+- [x] Source references replace redistributed research papers. No downloadable training data are included.
+- [x] [PAD](https://data.mendeley.com/datasets/zr7vgbcyr2/1) lists CC BY 4.0. [HAM archive](https://api.isic-archive.com/collections/212/) describes noncommercial attribution terms. Review each [ISIC challenge release](https://challenge.isic-archive.com/data/) individually.
+- [x] [Torchvision](https://github.com/pytorch/vision) lists BSD-3-Clause for code. The [ViT model card](https://huggingface.co/timm/vit_tiny_patch16_224.augreg_in21k_ft_in1k) lists Apache-2.0. No weights or third-party datasets are redistributed.
+- [ ] Resolve the binary collection provenance and any rights to distribute derived weights. No rights are assumed.
+- [ ] Confirm original code ownership and select a project license. No license has been added.
+- [ ] Confirm that student name and register number may appear publicly.
+- [ ] Obtain explicit final approval to change repository visibility.
+- [ ] Verify anonymous access after an approved visibility change.
+
+Review history again before any visibility change. Secret pattern checks are best effort. A private repository is not a place to store patient data.

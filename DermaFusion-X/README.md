@@ -71,3 +71,9 @@ Use the notebook in VS Code or Jupyter. Long operations default to off there. Th
 ## License
 
 The original DermaFusion-X source code is licensed under the [Apache License 2.0](LICENSE). This grant does not cover clinical records, images, pretrained weights, third-party software, publications or separate collections. See [release notes](PUBLIC_RELEASE_CHECKLIST.md).
+
+### Offline demonstration and final evaluation
+
+[Demo instructions and 22 functional checks](docs/FINAL_DEMO.md) · [Aggregate results for 46 evaluations](docs/FINAL_RESULTS_REPORT.md)
+
+The selected PAD checkpoint classified 262 of 340 test images correctly (77.06%). The demo abstained on all four examples with incorrect top labels. The demo repeats images and deliberately includes difficult cases, so its test count cannot measure accuracy. Weights, photographs and individual predictions stay local.

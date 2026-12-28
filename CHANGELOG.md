@@ -1,6 +1,10 @@
 # Changelog
 
-## v1.0.0
+## Unreleased
+
+- Added the offline notebook demonstration, input checks, private PDF reporting and aggregate evaluation tables.
+
+### v1.0.0 candidate
 
 First versioned DermaFusion-X research package. It preserves the original PAD notebooks, 34-run comparison, clinical and image models, uncertainty analysis and local report generator.
 

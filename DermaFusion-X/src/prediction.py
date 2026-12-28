@@ -102,34 +102,54 @@ def predict(run, image=None, clinical=None):
         sample = d[d.split == "validation"].iloc[0]
         image = sample.image_path
         clinical = sample[FIELDS].to_dict()
+    arch = cfg["arch"]
+    from .vision import features
+
+    center = features(d[d.split == "train"], arch).mean(0)
+    return infer_loaded(
+        run,
+        read(image),
+        clinical,
+        model,
+        prep,
+        state,
+        metrics,
+        backbone(arch),
+        arch,
+        center,
+    )
+
+
+def infer_loaded(run, im, clinical, model, prep, state, metrics, net, arch, center):
+    """Shared online-independent forward path for a decoded BGR photograph."""
     row = {k: (clinical or {}).get(k, np.nan) for k in FIELDS}
     c, _ = encode(pd.DataFrame([row]), prep)
-    im = read(image)
     info = quality(im)
     q = torch.tensor([[info["image_quality_score"]]], dtype=torch.float32)
-    arch = cfg["arch"]
-    net = backbone(arch)
     x = transform(im, arch)[None]
     f, maps = attribution(net, arch, model, x, c, q)
     arr = (f, c, q)
-    torch.manual_seed(42)
-    avg, var, entropy = mc(model, arr, metrics["temperature"])
+    with torch.random.fork_rng(devices=[]):
+        torch.random.default_generator.manual_seed(42)
+        avg, var, entropy = mc(model, arr, metrics["temperature"])
     with torch.no_grad():
         z = model(*arr)
         p = (z / metrics["temperature"]).softmax(1)[0].numpy()
         cls = int(p.argmax())
-        from .vision import features
-
-        center = features(d[d.split == "train"], arch).mean(0)
         scores = [
             1 - float(z.softmax(1).max()),
             float(-z.logsumexp(1)),
             float((f - center).norm()),
         ]
     unsupported = bool(np.any(np.array(scores) > metrics["ood_limits"]))
-    abstain = (
-        unsupported or entropy[0] > metrics["unc_limit"] or info["quality"] == "Poor"
-    )
+    reasons = []
+    if unsupported:
+        reasons.append("Unfamiliar input")
+    if entropy[0] > metrics["unc_limit"]:
+        reasons.append("High uncertainty")
+    if info["quality"] == "Poor":
+        reasons.append("Poor quality")
+    abstain = bool(reasons)
     names = state["names"]
     risk = (
         float(p[names.index("malignant")])
@@ -146,6 +166,14 @@ def predict(run, image=None, clinical=None):
         visuals[key] = cv2.addWeighted(rgb, 0.55, color, 0.45, 0)
     return dict(
         run=run,
+        reasons=reasons,
+        recommendation="Abstain and refer for professional review"
+        if abstain
+        else "Research output only. Seek professional review",
+        probabilities=dict(zip(names, map(float, p))),
+        temperature=metrics["temperature"],
+        entropy_limit=metrics["unc_limit"],
+        mc_mean=dict(zip(names, map(float, avg[0]))),
         quality=info["quality"],
         warnings=info["warnings"],
         top=names[cls],
@@ -197,6 +225,15 @@ def report(result):
         "#a04420",
     )
     line(36, 710, result["run"])
+    if result.get("reasons"):
+        line(
+            36,
+            694,
+            "Refer for review   /   " + "   /   ".join(result["reasons"]),
+            9,
+            True,
+            "#a04420",
+        )
     for i, (label, im) in enumerate(result["visuals"].items()):
         pdf.drawImage(ImageReader(Image.fromarray(im)), 36 + 176 * i, 518, 164, 164)
         line(36 + 176 * i, 499, label, 10, True)
@@ -205,7 +242,7 @@ def report(result):
         [
             "Model top class (before abstention)   %s   %.1f%%"
             % (result["top"], 100 * result["probability"]),
-            "Malignant class probability   "
+            "Calibrated malignant class probability   "
             + ("Unavailable for this task" if risk is None else f"{risk:.1%}"),
             "MC entropy   %.3f      Mean variance   %.5f      Unfamiliar input flag   %s"
             % (result["entropy"], result["variance"], result["unsupported"]),

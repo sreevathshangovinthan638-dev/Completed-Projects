@@ -19,3 +19,9 @@ The conformal prediction sets included every recorded diagnosis for 200 of 206 t
 ## License
 
 [Apache-2.0](LICENSE) applies to the original DermaFusion-X code. External datasets, images, publications, dependencies and weights retain their own terms.
+
+### Offline demonstration and final evaluation
+
+[Demo instructions and 22 functional checks](DermaFusion-X/docs/FINAL_DEMO.md) · [Aggregate results for 46 evaluations](DermaFusion-X/docs/FINAL_RESULTS_REPORT.md)
+
+The selected PAD checkpoint classified 262 of 340 test images correctly (77.06%). The demo abstained on all four examples with incorrect top labels. The demo repeats images and deliberately includes difficult cases, so its test count cannot measure accuracy. Weights, photographs and individual predictions stay local.

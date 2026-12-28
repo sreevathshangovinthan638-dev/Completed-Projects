@@ -71,3 +71,9 @@ The main deliverables are a traceable manifest, a controlled fusion comparison a
 ## Reliability extension
 
 See the [patient-wise study](docs/RELIABILITY.md) for six-fold evaluation, split conformal sets, paired statistics and explanation sanity checks. The additional conformal fit is separate from dashboard inference. Grad-CAM++ showed weak sensitivity to classifier randomization.
+
+### Offline demonstration and final evaluation
+
+[Demo instructions and 22 functional checks](docs/FINAL_DEMO.md) · [Aggregate results for 46 evaluations](docs/FINAL_RESULTS_REPORT.md)
+
+The selected PAD checkpoint classified 262 of 340 test images correctly (77.06%). The demo abstained on all four examples with incorrect top labels. The demo repeats images and deliberately includes difficult cases, so its test count cannot measure accuracy. Weights, photographs and individual predictions stay local.

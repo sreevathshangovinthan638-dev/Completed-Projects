@@ -25,3 +25,5 @@ The conformal prediction sets included every recorded diagnosis for 200 of 206 t
 [Demo instructions and 22 functional checks](DermaFusion-X/docs/FINAL_DEMO.md) · [Aggregate results for 46 evaluations](DermaFusion-X/docs/FINAL_RESULTS_REPORT.md)
 
 The selected PAD checkpoint classified 262 of 340 test images correctly (77.06%). The demo abstained on all four examples with incorrect top labels. The demo repeats images and deliberately includes difficult cases, so its test count cannot measure accuracy. Weights, photographs and individual predictions stay local.
+
+The [full ViT follow-up](DermaFusion-X/docs/VIT_FOLLOWUP.md) adds a separate 35th benchmark run. The frozen ViT-Tiny image head classified 207 of 340 PAD test images correctly (60.88%).

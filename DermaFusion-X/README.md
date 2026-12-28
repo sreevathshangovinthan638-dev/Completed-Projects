@@ -77,3 +77,5 @@ The original DermaFusion-X source code is licensed under the [Apache License 2.0
 [Demo instructions and 22 functional checks](docs/FINAL_DEMO.md) · [Aggregate results for 46 evaluations](docs/FINAL_RESULTS_REPORT.md)
 
 The selected PAD checkpoint classified 262 of 340 test images correctly (77.06%). The demo abstained on all four examples with incorrect top labels. The demo repeats images and deliberately includes difficult cases, so its test count cannot measure accuracy. Weights, photographs and individual predictions stay local.
+
+The [full ViT follow-up](docs/VIT_FOLLOWUP.md) adds a separate 35th benchmark run. The frozen ViT-Tiny image head classified 207 of 340 PAD test images correctly (60.88%).

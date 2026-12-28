@@ -245,9 +245,9 @@ Smoke and tune4 rows are engineering checks, excluded from ranking. The two tune
 
 ## Audit trail and open work
 
-### Completion under this audit rubric
+### Historical completion before GitHub synchronization
 
-41 of 50 equally weighted checks passed (82%). The score covers the wider research and release scope. It is a transparent checklist estimate, not a measure of model correctness. See PROJECT_STATUS.md for every scored item and the reasons for exclusions.
+At the initial audit, 41 of 50 equally weighted checks passed (82%). The score covers the wider research and release scope. It is a transparent checklist estimate, not a measure of model correctness. See the [updated checklist](../PROJECT_STATUS.md) for current progress.
 
 | Module | Passed | Completion |
 | --- | --- | --- |

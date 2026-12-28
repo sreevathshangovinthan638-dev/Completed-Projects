@@ -2,11 +2,11 @@
 
 **S49 · G. Sreevathshan · 28 December 2026, local workstation audit**
 
-**82% under the 50-check rubric below (41 passed, 9 open).** This is an audit estimate for the broader research and release scope. No official percentage or weights were supplied. Each enumerated check counts once. A diagnostic counts only as a diagnostic. A proposal, unexecuted script or unavailable result receives zero. This differs from the older 40-item checklist. Neither measure is medical readiness.
+**86% under the 50-check rubric below (43 passed, 7 open).** This is an audit estimate for the broader research and release scope. No official percentage or weights were supplied. Each enumerated check counts once. A diagnostic counts only as a diagnostic. A proposal, unexecuted script or unavailable result receives zero. This differs from the older 40-item checklist. Neither measure is medical readiness.
 
 [Aggregate results](docs/FINAL_RESULTS_REPORT.md) · [Demo](docs/FINAL_DEMO.md) · [Notebook](notebooks/DermaFusionX_Master.ipynb)
 
-This dated audit predates the GitHub update and offline demonstration. Local evidence paths refer to files excluded from Git.
+The original 34 runs and the [full ViT follow-up](docs/VIT_FOLLOWUP.md) give 35 benchmark runs. The 46-row report is a historical snapshot.
 
 ## Acceptance criteria
 
@@ -17,8 +17,8 @@ This dated audit predates the GitHub update and offline demonstration. Local evi
 | Evaluation and diagnostics | 10/10 | 100% | Report (`results/FINAL_RESULTS_REPORT.md`), curves (`results/final_analysis/charts/`) |
 | Research reliability | 8/10 | 80% | [Study](docs/RELIABILITY.md), diagnostics (`results/final_analysis/`) |
 | Research reporting | 6/7 | 85.7% | [Notebook](notebooks/DermaFusionX_Master.ipynb), [CLI](DermaFusionX_Master.py) |
-| Repository and release | 2/5 | 40% | [Remote](https://github.com/sreevathshangovinthan638-dev/Completed-Projects), local candidate and release checklist |
-| Total | 41/50 | 82% | Sum of checks, not an average of the module percentages |
+| Repository and release | 4/5 | 80% | [Remote](https://github.com/sreevathshangovinthan638-dev/Completed-Projects), local candidate and release checklist |
+| Total | 43/50 | 86% | Sum of checks, not an average of the module percentages |
 
 ### Data and integration
 
@@ -41,8 +41,8 @@ This dated audit predates the GitHub update and offline demonstration. Local evi
 - [x] 14 · Verify the binary image classifier against all 999 eligible held-out labels.
 - [x] 15 · Verify the pooled four-diagnosis binary experiment.
 - [x] 16 · Score all three small-budget image heads on the same 340 PAD photos.
-- [ ] 17 · Complete full-budget ResNet50 and ViT comparisons. Current heads saw 180 training images. A larger test set does not change their fit. A separate training budget is required.
-- [ ] 18 · Demonstrate a trained adaptive cross-attention variant. The archived cross-attention prototype and the evaluated pooled-token attention and gating heads are distinct. Agree on the protocol with the guide before adding a model.
+- [ ] 17 · Complete full-budget ResNet50 and ViT comparisons. ViT is complete (207/340, macro F1 0.5172). ResNet50 remains limited to the earlier small run and is deferred by the author.
+- [ ] 18 · Adaptive cross-attention remains deferred. The previous pooled attention and gating comparisons do not establish this result.
 
 ### Evaluation and diagnostics
 
@@ -68,7 +68,7 @@ This dated audit predates the GitHub update and offline demonstration. Local evi
 - [x] 35 · Measure int8 head compression on validation data without replacing the original. It reduced bytes but did not improve speed.
 - [x] 36 · Evaluate clinical permutation contributions with genuine fields where available.
 - [ ] 37 · Validate lesion segmentation. No approved segmentation masks or validated segmentation model were located. Obtain a matched evaluation set before reporting overlap.
-- [ ] 38 · Compare against DermaCalibra on exactly the same cases. Obtain the paper's case list, split, preprocessing and model or paired outputs. The published 383-photo results are context only.
+- [ ] 38 · Obtain comparable DermaCalibra outputs. Of 383 external test filenames, 249 overlap training, 46 validation, 36 exclusions and 52 testing. A common uncontaminated cohort is required.
 
 ### Reporting
 
@@ -78,15 +78,15 @@ This dated audit predates the GitHub update and offline demonstration. Local evi
 - [x] 42 · Generate four comparison CSVs with task and cohort distinctions.
 - [x] 43 · Generate and inspect the Markdown and 11-page PDF with the per-run ledger.
 - [x] 44 · Verify the prior test log and review limitations, model card and evidence links.
-- [ ] 45 · Finalize the standalone research manuscript. The guide, results report and five-paper comparison exist. A submission-ready paper still needs a complete draft and author/guide review.
+- [ ] 45 · Standalone manuscript drafted. Author and guide review remain pending.
 
 ### GitHub and release
 
 - [x] 46 · Verify clean public main, private original backup, Apache-2.0 and the prior history review.
 - [x] 47 · Verify local citation, contribution and security files, data card, release checklist and synthetic test definitions in the development checkout.
-- [ ] 48 · Synchronize the current research results and notebook with GitHub after privacy review. Publish only approved aggregate files and reviewed code. The master dataset and prediction arrays must remain private.
-- [ ] 49 · Verify a successful hosted Actions run. There are no workflows or runs on the inspected remote.
-- [ ] 50 · Publish a verified v1.0.0 tag and release after approval and CI. A local candidate ZIP is not a release.
+- [x] 48 · Verified privacy-reviewed notebook and aggregate results on GitHub at c92a090. The manuscript and candidate archive remain local.
+- [x] 49 · Verified [hosted checks](https://github.com/sreevathshangovinthan638-dev/Completed-Projects/actions/runs/52204759665) on c92a090.
+- [ ] 50 · Local v1.0.0 candidate for review. Publication and tag await approval and checks on the final commit.
 
 ## Verified results and provenance
 
@@ -109,7 +109,7 @@ The retained aggregate split is in the local manifest (`datasets/master_dataset.
 
 **Failures and limitations.** The archived 01_Dataset_Analysis.ipynb contains a missing-variable AssertionError at cell index 110. Use the documented notebook in order. Earlier test failures were repaired before the recorded 20-test pass (`results/release-tests.log`). This audit executed the master notebook in default mode rather than rerunning training tests. Harvard returned 403 for the original archive. The authorized alternate HAM collection is distinct. ISIC has no eligible ninth-class support. The nine-class pilot achieved 12.5% validation accuracy on 16 cases. Resolve label conflicts and acquire held-out support before a nine-class claim. Grad-CAM++ remained similar to a randomized classifier. Validate against expert masks before trusting localization. The model detected only 9/40 SCC photos, and no clinical validation was performed.
 
-**Repository snapshot before publication.** Public [main](https://github.com/sreevathshangovinthan638-dev/Completed-Projects) was at 103fa87. The local development checkout was one commit ahead at dbdb083. The original backup remained private. Local results work did not publish anything or change visibility. The old proposal in reports/Methodology.md predates the current audited splits.
+The versioned release remains pending approval.
 
 ## Reproduce the evaluation locally
 

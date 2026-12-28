@@ -16,4 +16,4 @@ For the quality model, sample SD across seeds was .0122 for accuracy and .0297 f
 
 For the selected quality checkpoint, entropy-based selection retained 91.47% and achieved 77.81% accuracy on retained images using MC means. Single-pass calibration changed ECE from .0591 to .0661, Brier from .3523 to .3529 and negative log likelihood from .6347 to .6328. Calibration effects differ by metric and seed.
 
-In the seed 42 paired 32-image robustness exercise, clean accuracy was .7188, noise .5000, brightness .6875, contrast .6875 and blur .6250. The perturbation study is descriptive. A separate validated quality-correction experiment remains pending.
+In the seed 42 paired 32-image robustness exercise, clean accuracy was .7188, noise .5000, brightness .6875, contrast .6875 and blur .6250. The perturbation study is descriptive. A separate fixed contrast enhancement check applied CLAHE to the lightness channel of 108 flagged seed 43 test inputs while keeping the original quality features. Twelve predictions changed. Overall accuracy moved from 262/340 to 263/340. The experiment does not justify automatic correction.

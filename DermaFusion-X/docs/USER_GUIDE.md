@@ -26,6 +26,8 @@ python DermaFusionX_Master.py --mode evaluate --smoke --augment
 python DermaFusionX_Master.py --mode compare --resume
 python -m src.extended
 python -m src.diagnostics
+python -m src.quality_check
+python -m src.summary
 python DermaFusionX_Master.py --mode robustness
 python DermaFusionX_Master.py --mode explain --budget full
 python DermaFusionX_Master.py --mode report --budget full
@@ -41,6 +43,6 @@ For a one-batch tuning check run python -m src.finetune pad_resnet_image_small_4
 
 ## Notebook
 
-Open [the master notebook](../notebooks/DermaFusionX_Master.ipynb). Leave DOWNLOAD, REBUILD, TRAIN, COMPARE and DEMO false to review existing local outputs. Enable only the steps you intend to run. The widget accepts a local image path, optional matching values and a model. Blank image input selects a validation example. PDFs contain images. Never post them or notebook outputs publicly.
+Open [the master notebook](../notebooks/DermaFusionX_Master.ipynb). Leave DOWNLOAD, REBUILD, TRAIN, COMPARE, EXTENDED and DEMO false to review existing local outputs. Enable only the steps you intend to run. The widget accepts a local image path, optional matching values and a model. Blank image input selects a validation example. PDFs contain images. Never post them or notebook outputs publicly.
 
 Use --resume with identical settings for interrupted training. A saved run is reused on success. Evaluation returns the cached metrics when present. To change settings with the same run ID, archive the checkpoint and corresponding metrics directory together. Keep backups of previous results.

@@ -2,7 +2,7 @@
 
 **Explainable Multimodal Deep Learning System for Early Skin Cancer Detection and Malignancy Risk Prediction**
 
-[Master notebook](notebooks/DermaFusionX_Master.ipynb) · [Project guide](MASTER_PROJECT.md) · [Python entry point](DermaFusionX_Master.py) · [Status](PROJECT_STATUS.md) · [Results](docs/EXPERIMENT_RESULTS.md)
+[Master notebook](notebooks/DermaFusionX_Master.ipynb) · [Project guide](MASTER_PROJECT.md) · [Python entry point](DermaFusionX_Master.py) · [Status](PROJECT_STATUS.md) · [Results](docs/EXPERIMENT_RESULTS.md) · [Run log](docs/RUNS.md)
 
 G. Sreevathshan · PSG College of Arts & Science, Coimbatore
 
@@ -24,6 +24,8 @@ flowchart LR
   G --> H[Temperature + dropout]
   H --> I[Notebook and local PDF]
 ```
+
+The full binary experiment scored **91.19% on 999 images** against supplied folder labels. It missed 59 of 500 malignant labels. Patient independence is unverifiable in this source. The eight-class ISIC image model achieved 62.92% on 89 images. See the [run log](docs/RUNS.md) for the full comparison.
 
 ## Data
 

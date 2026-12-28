@@ -44,3 +44,4 @@ __pycache__/
 *.webp
 notebooks/01_Dataset_Analysis.ipynb
 notebooks/03_ISIC_Pilot.ipynb
+.ruff_cache/

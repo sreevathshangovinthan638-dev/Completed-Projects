@@ -1,6 +1,6 @@
 # Release review
 
-**Private development only. Public release is pending.**
+**Code-only release · Apache-2.0**
 
 - [x] Existing owner, remote, default branch, private status and push access checked through the authenticated GitHub API.
 - [x] Local rules exclude images, patient tables, credentials, reports, caches, environments, checkpoints and papers.
@@ -11,9 +11,9 @@
 - [x] GitHub detected the Apache-2.0 license at the repository root.
 - [x] Owner selected [Apache-2.0](LICENSE) for original code. External assets are excluded.
 - [x] Reviewed original history and staged files for private records, credential patterns, large files and saved notebook outputs. Verified the master file hashes on GitHub.
-- [ ] Confirm the right to publish all original and inherited code under these terms.
+- [x] The author confirmed publication rights and required approvals for original code and notebooks.
 - [x] Keep the author name and omit the student identifier from release files.
-- [ ] Obtain explicit final approval to change repository visibility.
-- [ ] Verify anonymous access after an approved visibility change.
+- [x] The author approved a separate clean release at the original URL.
+- [x] Verified that the cleaned history preserves author credit and omits the student identifier across all revisions.
 
-Review history again before any visibility change. Secret pattern checks are best effort. A private repository is not a place to store patient data.
+Review history before each new release. Secret pattern checks are best effort. A private repository is not a place to store patient data.

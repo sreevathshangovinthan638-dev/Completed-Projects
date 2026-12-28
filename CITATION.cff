@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Please cite the software version used in your research."
+title: "DermaFusion-X: Explainable Multimodal Deep Learning System for Early Skin Cancer Detection and Malignancy Risk Prediction"
+type: software
+authors:
+  - family-names: Sreevathshan
+    given-names: G.
+    affiliation: "PSG College of Arts & Science, Coimbatore"
+version: "1.0.0"
+license: Apache-2.0
+repository-code: "https://github.com/sreevathshangovinthan638-dev/Completed-Projects"

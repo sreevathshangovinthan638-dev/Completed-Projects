@@ -27,6 +27,17 @@ flowchart LR
 
 The full binary experiment scored **91.19% on 999 images** against supplied folder labels. It missed 59 of 500 malignant labels. Patient independence is unverifiable in this source. The eight-class ISIC image model achieved 62.92% on 89 images. See the [run log](docs/RUNS.md) for the full comparison.
 
+## Reliability
+
+[Methods and results](docs/RELIABILITY.md) · [Model card](docs/MODEL_CARD.md) · [Data card](DATA_CARD.md)
+
+| Question | Observed result |
+|---|---|
+| How consistent was performance across six patient-grouped development folds? | Mean macro F1 .6423, SD .0494 |
+| How often did prediction sets include the correct labels for every photo of a test patient? | 200 of 206 patients, with 2.13 labels per photo on average |
+| How much did the seed 42 quality gate change accuracy versus the image-only model? | +10.88 percentage points, paired patient bootstrap 95% interval +5.98 to +15.76 |
+| Did heatmaps depend on the trained classifier? | Grad-CAM++ retained .881 median overlap with a randomized head. Interpret cautiously. |
+
 ## Data
 
 | Local collection | Raw | Eligible | Clinical fields available among eligible |

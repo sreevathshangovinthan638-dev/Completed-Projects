@@ -7,3 +7,7 @@ Each branch maps its available information to 96 features. The gated head comput
 A single validation temperature minimizes negative log likelihood. Thirty stochastic head passes estimate variance and entropy. Selection uses the validation 90th entropy percentile. The widget also abstains on poor quality or a flagged confidence, energy or feature-distance score above its validation 95th percentile. Reported coverage measures the entropy rule alone. Heatmaps and field-level Shapley estimates only describe model behavior.
 
 Only run on authorized research data. The checkpoint is local, depends on the matching preprocessing bundle and encoder, and has limited sensitivity for some classes.
+
+## Reliability extension
+
+See the [patient-wise study](RELIABILITY.md) for six-fold evaluation, split conformal sets, paired statistics and explanation sanity checks. The additional conformal fit is separate from dashboard inference. Grad-CAM++ showed weak sensitivity to classifier randomization.

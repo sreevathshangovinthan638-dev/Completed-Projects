@@ -246,6 +246,13 @@ def report(result):
         "The unfamiliar-input flag may miss unsupported cases. Keep this image and report private.",
         10,
     )
+    if "Grad-CAM++" in result["visuals"]:
+        line(
+            36,
+            52,
+            "Grad-CAM++ remained similar after classifier randomization. Interpret with caution.",
+            10,
+        )
     pdf.save()
     return path
 
@@ -324,6 +331,10 @@ def dashboard():
                 if r["abstain"]
                 else "Research output - professional review required"
             )
+            if "Grad-CAM++" in r["visuals"]:
+                print(
+                    "Grad-CAM++ was insensitive to classifier randomization in the PAD check."
+                )
             print("   |   ".join(r["visuals"]))
             display(Image.fromarray(np.hstack(list(r["visuals"].values()))))
             print(f"Top class before rejection: {r['top']} ({r['probability']:.1%})")

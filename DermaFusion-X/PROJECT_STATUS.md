@@ -1,6 +1,6 @@
 # Project status · S49
 
-**34 measured runs completed. Twelve tests passed.** The master files are in the Completed-Projects repository on main. The project uses Apache-2.0 for original code.
+**34 original experiments plus a [reliability study](docs/RELIABILITY.md). Twenty local tests passed.** The master files are in the Completed-Projects repository on main. The project uses Apache-2.0 for original code.
 
 ## Acceptance review
 
@@ -14,7 +14,7 @@ The following review groups deliverables by the original Phase 35 checklist. Com
 | 23–26 · Ablation, fairness, robustness and tracking | [Ablation](docs/ABLATION_STUDY.md) and [subgroups](docs/FAIRNESS_REPORT.md) |
 | 27–33 · Notebook, reports, master files, tests and README | [Master notebook](notebooks/DermaFusionX_Master.ipynb), [CLI](DermaFusionX_Master.py), [guide](MASTER_PROJECT.md), [tests](docs/TESTING_REPORT.md) and [overview](README.md) |
 | 34–36 · Private GitHub | History and staged files reviewed. Remote master file hashes verified. |
-| 37–40 · Public release | [Checklist](PUBLIC_RELEASE_CHECKLIST.md) prepared. Publication rights are confirmed. Public visibility requires a separate final approval. Data, local reports and model files remain excluded. |
+| 37–40 · Public release | [Checklist](PUBLIC_RELEASE_CHECKLIST.md) prepared. The author approved the clean public repository under Apache-2.0. Data, local reports and model files remain excluded. |
 
 ## Boundaries
 

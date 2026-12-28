@@ -52,7 +52,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument(
         "--mode",
-        choices="audit environment datasets metadata preprocess train evaluate explain uncertainty report verify compare robustness all".split(),
+        choices="audit environment datasets metadata preprocess train evaluate explain uncertainty report verify compare robustness reliability all".split(),
         default="audit",
     )
     p.add_argument("--config", type=Path, default=ROOT / "configs/default.yaml")
@@ -84,6 +84,11 @@ def main(argv=None):
     if min(cfg["batch_size"], cfg["epochs"], cfg["lr"]) <= 0:
         p.error("Batch size, epochs and learning rate must be positive")
     m = a.mode
+    if m == "reliability":
+        from src.research import run
+
+        print(json.dumps(run(), indent=2))
+        return
     if m in (
         "all",
         "datasets",

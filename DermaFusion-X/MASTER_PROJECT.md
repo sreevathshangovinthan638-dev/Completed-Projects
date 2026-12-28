@@ -67,3 +67,7 @@ Read [setup and commands](docs/USER_GUIDE.md) before opening the notebook. It co
 - [Development repository](https://github.com/sreevathshangovinthan638-dev/Completed-Projects) and [release checklist](PUBLIC_RELEASE_CHECKLIST.md)
 
 The main deliverables are a traceable manifest, a controlled fusion comparison and a local report with abstention. The next experiment should review SCC errors, recruit independent paired examples and assess uncertainty thresholds on new sites before any proposed clinical use.
+
+## Reliability extension
+
+See the [patient-wise study](docs/RELIABILITY.md) for six-fold evaluation, split conformal sets, paired statistics and explanation sanity checks. The additional conformal fit is separate from dashboard inference. Grad-CAM++ showed weak sensitivity to classifier randomization.

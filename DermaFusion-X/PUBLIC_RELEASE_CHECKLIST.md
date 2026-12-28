@@ -16,7 +16,7 @@
 - [x] The author approved a separate clean repository at the original URL.
 - [x] Verified that the cleaned history preserves author credit and omits the student identifier across all revisions.
 
-- [ ] Obtain final visibility approval after the private security checks.
-- [ ] Verify anonymous access after publication.
+- [x] The author approved public visibility for the clean repository after the private checks.
+- [x] Verified anonymous access to the public repository and master files at the initial publication.
 
 Review history before each new release. Secret pattern checks are best effort. A private repository is not a place to store patient data.

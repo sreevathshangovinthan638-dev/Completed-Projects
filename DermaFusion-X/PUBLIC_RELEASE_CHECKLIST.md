@@ -12,7 +12,7 @@
 - [x] Owner selected [Apache-2.0](LICENSE) for original code. External assets are excluded.
 - [x] Reviewed original history and staged files for private records, credential patterns, large files and saved notebook outputs. Verified the master file hashes on GitHub.
 - [ ] Confirm the right to publish all original and inherited code under these terms.
-- [ ] Confirm that student name and register number may appear publicly.
+- [x] Keep the author name and omit the student identifier from release files.
 - [ ] Obtain explicit final approval to change repository visibility.
 - [ ] Verify anonymous access after an approved visibility change.
 

@@ -13,7 +13,10 @@
 - [x] Reviewed original history and staged files for private records, credential patterns, large files and saved notebook outputs. Verified the master file hashes on GitHub.
 - [x] The author confirmed publication rights and required approvals for original code and notebooks.
 - [x] Keep the author name and omit the student identifier from release files.
-- [x] The author approved a separate clean release at the original URL.
+- [x] The author approved a separate clean repository at the original URL.
 - [x] Verified that the cleaned history preserves author credit and omits the student identifier across all revisions.
+
+- [ ] Obtain final visibility approval after the private security checks.
+- [ ] Verify anonymous access after publication.
 
 Review history before each new release. Secret pattern checks are best effort. A private repository is not a place to store patient data.
